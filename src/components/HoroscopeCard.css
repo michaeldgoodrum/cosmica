@@ -1,0 +1,102 @@
+.horoscope-card {
+  margin-bottom: 22px;
+}
+
+.horoscope-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.horoscope-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.horoscope-text {
+  font-size: 16.5px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  font-weight: 500;
+}
+
+.horoscope-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.horoscope-actions .btn-solid {
+  flex: 1;
+}
+
+.like-btn.liked {
+  background: #efe0ff;
+}
+
+/* Opener picker modal */
+.opener-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 61, 107, 0.45);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.opener-modal {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.opener-modal h3 {
+  font-size: 16px;
+}
+
+.opener-quote {
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.opener-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opener-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: #f8f5ff;
+  border-radius: 16px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 14.5px;
+}
+
+.opener-row:hover {
+  background: #efe9ff;
+}
+
+.opener-name {
+  flex: 1;
+  text-align: left;
+  font-weight: 700;
+  color: var(--ink);
+}

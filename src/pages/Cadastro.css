@@ -1,0 +1,156 @@
+.cadastro {
+  padding-top: 24px;
+}
+
+.cadastro-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.cadastro-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.3s;
+}
+
+.cadastro-card h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 15px;
+}
+
+.field > span,
+.field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.4px;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 2px solid #eee7ff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  background: #fdfcff;
+  outline: none;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+}
+
+.cadastro-sign {
+  background: #f1ecfc;
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: -6px 0 15px;
+}
+
+.avatar-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-option {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: #f8f5ff;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.avatar-option.selected {
+  border-color: var(--accent);
+  background: #efe9ff;
+}
+
+.cadastro-next {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 14.5px;
+  padding: 13px;
+}
+
+.quiz-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-option {
+  text-align: left;
+  border: 2px solid #eee7ff;
+  background: #fdfcff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.quiz-option:hover {
+  border-color: var(--accent-2);
+  transform: translateX(3px);
+}
+
+.quiz-option.selected {
+  border-color: var(--accent);
+  background: #efe9ff;
+}
+
+.quiz-back {
+  margin-top: 16px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.cadastro-error {
+  text-align: center;
+  color: #b03a5b;
+  font-weight: 700;
+}
+
+.cadastro-saving {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+}

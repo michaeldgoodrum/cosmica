@@ -1,0 +1,64 @@
+/* App-level layout: page shells, loading, 404. */
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 20px 110px;
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-bottom: 48px;
+  }
+}
+
+.page-narrow {
+  max-width: 640px;
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.loading-moon {
+  font-size: 52px;
+  animation: float 2.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+
+.not-found {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.not-found h1 {
+  font-size: 64px;
+}
+
+/* Shared empty-state blurb (mensagens, etc.) */
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 40px 20px;
+}
+
+.empty-state .big {
+  font-size: 42px;
+  margin-bottom: 10px;
+}

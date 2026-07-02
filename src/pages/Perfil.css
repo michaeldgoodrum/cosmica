@@ -1,0 +1,68 @@
+.perfil-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 34px 26px;
+}
+
+.perfil-card h1 {
+  font-size: 26px;
+  margin-top: 16px;
+}
+
+.perfil-age {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.perfil-sign {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.perfil-city {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.perfil-score {
+  margin: 20px 0 4px;
+  background: #f1ecfc;
+  border-radius: 20px;
+  padding: 14px 30px;
+}
+
+.perfil-score-value {
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.perfil-score-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.perfil-bio {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.perfil-msg {
+  margin-top: 24px;
+  width: 100%;
+  max-width: 320px;
+  padding: 13px;
+  font-size: 14.5px;
+}

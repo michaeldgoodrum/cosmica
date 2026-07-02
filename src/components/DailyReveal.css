@@ -1,0 +1,75 @@
+.reveal h3 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.reveal-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  border: 2px solid transparent;
+}
+
+.reveal-row:hover {
+  background: #f6f2ff;
+}
+
+.reveal-row.active {
+  background: #f1ecfc;
+  border-color: rgba(142, 111, 240, 0.5);
+  transform: translateX(4px);
+}
+
+.reveal-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.reveal-info b {
+  font-size: 15px;
+  display: block;
+}
+
+.reveal-info span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.reveal-open {
+  border: none;
+  background: #efe9ff;
+  color: var(--accent);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reveal-open:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.reveal-countdown {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1.5px dashed rgba(143, 131, 179, 0.35);
+}

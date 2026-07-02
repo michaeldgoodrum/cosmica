@@ -1,0 +1,50 @@
+.mensagens-title {
+  font-size: 22px;
+  margin-bottom: 18px;
+}
+
+.convo-list {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.convo-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 12px;
+  border-radius: 18px;
+  color: var(--ink);
+}
+
+.convo-row:hover {
+  background: #f6f2ff;
+}
+
+.convo-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.convo-info b {
+  display: block;
+  font-size: 15px;
+}
+
+.convo-preview {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.convo-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}

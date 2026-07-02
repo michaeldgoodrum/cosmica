@@ -1,0 +1,86 @@
+.sky {
+  background: linear-gradient(170deg, #5b4a96 0%, #7c5fbe 55%, #b98ad0 100%);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 18px 8px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.sky h3 {
+  font-size: 15px;
+  margin: 2px 4px 0;
+  letter-spacing: 0.3px;
+}
+
+.sky-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 600;
+  margin: 3px 4px 0;
+}
+
+.sky svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sky-hint {
+  text-align: center;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+  padding-bottom: 10px;
+}
+
+.bg-star {
+  fill: #fff;
+}
+
+.sky-lines line {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+.sky-you {
+  font-size: 10.5px;
+  fill: #fff;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.sky-star {
+  cursor: pointer;
+}
+
+.sky-star .core {
+  fill: #fff;
+  transition: r 0.2s;
+}
+
+.sky-star .glow {
+  fill: #fff;
+  opacity: 0.18;
+  transition: opacity 0.2s;
+}
+
+.sky-star.active .glow {
+  opacity: 0.45;
+}
+
+.sky-star text {
+  font-weight: 700;
+  fill: #fff;
+}
+
+.sky-name {
+  font-size: 13px;
+}
+
+.sky-score {
+  font-size: 11px;
+  fill: #ffe3b3;
+}

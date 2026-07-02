@@ -1,0 +1,51 @@
+.meu-quiz {
+  margin-top: 22px;
+}
+
+.meu-quiz h2 {
+  font-size: 17px;
+}
+
+.meu-quiz-sub {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 6px 0 14px;
+}
+
+.meu-quiz ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meu-quiz-q {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.meu-quiz-a {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.meu-logout {
+  display: block;
+  margin: 24px auto 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.meu-logout:hover {
+  color: #b03a5b;
+}
