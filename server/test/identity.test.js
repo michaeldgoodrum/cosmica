@@ -102,6 +102,43 @@ describe("identity preferences API", () => {
     assert.deepEqual(hidden.body.orientations, []);
   });
 
+  it("re-reveals today's cached matches when preferences change mid-day", async () => {
+    for (let i = 0; i < 5; i++) {
+      await makeUser(`demo|h-${i}`, `Homem ${i}`, { gender: "homem", showMe: "todos" });
+      await makeUser(`demo|m-${i}`, `Mulher ${i}`, { gender: "mulher", showMe: "todos" });
+    }
+    await makeUser("demo|ela", "Ela", { gender: "mulher", showMe: "todos" });
+
+    // The day's reading is cached with men in it...
+    const before = await request(app)
+      .get("/api/daily")
+      .set("x-demo-sub", "demo|ela")
+      .expect(200);
+    assert.ok(before.body.matches.some((m) => /^Homem /.test(m.user.name)));
+
+    // ...then she switches to women only — the same day's feed must follow.
+    await makeUser("demo|ela", "Ela", { gender: "mulher", showMe: "mulheres" });
+    const after = await request(app)
+      .get("/api/daily")
+      .set("x-demo-sub", "demo|ela")
+      .expect(200);
+    assert.equal(after.body.matches.length, 5);
+    for (const m of after.body.matches) {
+      assert.match(m.user.name, /^Mulher /);
+    }
+    assert.equal(after.body.horoscope, before.body.horoscope); // reading itself survives
+
+    // Stable afterwards: a second read doesn't re-roll.
+    const again = await request(app)
+      .get("/api/daily")
+      .set("x-demo-sub", "demo|ela")
+      .expect(200);
+    assert.deepEqual(
+      again.body.matches.map((m) => m.user.id),
+      after.body.matches.map((m) => m.user.id)
+    );
+  });
+
   it("daily matches honor both sides' show-me preferences", async () => {
     await makeUser("demo|ela", "Ela", { gender: "mulher", showMe: "homens" });
     // 5 men who want women (in), 3 men who want men (out — their preference

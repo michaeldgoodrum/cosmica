@@ -14,20 +14,25 @@ const router = Router();
 
 router.use(authenticate, loadUser, requireProfile);
 
+// Who fits the user's current filters (mutual gender preference + distance).
+const fits = (me, other) => genderCompatible(me, other) && withinDistance(me, other);
+
+// The day's reveal for the current preferences.
+const revealMatches = async (me, date) => {
+  const candidates = await User.find({
+    _id: { $ne: me._id },
+    quizAnswers: { $exists: true, $ne: [] },
+  });
+  const picked = pickDailyMatches(me, candidates.filter((c) => fits(me, c)), date);
+  return picked.map(({ user, score }) => ({ user: user._id, score }));
+};
+
 // Builds (or returns the cached) reading of the day for a user.
 const getOrCreateReading = async (me) => {
   const date = todayISO();
 
   let reading = await Reading.findOne({ user: me._id, date });
   if (!reading) {
-    const candidates = await User.find({
-      _id: { $ne: me._id },
-      quizAnswers: { $exists: true, $ne: [] },
-    });
-    const nearby = candidates.filter(
-      (c) => genderCompatible(me, c) && withinDistance(me, c)
-    );
-    const picked = pickDailyMatches(me, nearby, date);
     const horoscope = await getOrCreateHoroscope(me.sign, date);
 
     try {
@@ -36,7 +41,7 @@ const getOrCreateReading = async (me) => {
         date,
         horoscope: horoscope.text,
         horoscopeId: horoscope._id,
-        matches: picked.map(({ user, score }) => ({ user: user._id, score })),
+        matches: await revealMatches(me, date),
       });
     } catch (err) {
       // Unique index race (two requests at midnight) — reuse the winner's doc.
@@ -50,7 +55,18 @@ const getOrCreateReading = async (me) => {
     await reading.save();
   }
 
-  return reading.populate("matches.user");
+  await reading.populate("matches.user");
+
+  // The cached reveal can go stale when preferences change mid-day (gender,
+  // show-me, max distance, city) — re-reveal if any cached match no longer
+  // fits. Deleted accounts don't trigger a re-roll.
+  if (reading.matches.some((m) => m.user && !fits(me, m.user))) {
+    reading.matches = await revealMatches(me, date);
+    await reading.save();
+    await reading.populate("matches.user");
+  }
+
+  return reading;
 };
 
 const likesOf = async (reading) =>
