@@ -2,7 +2,7 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { User } from "../models/User.js";
 import { Message } from "../models/Message.js";
-import { authenticate, loadUser, requireProfile } from "../auth.js";
+import { authenticate, loadUser, requireProfile, rejectFrozen } from "../auth.js";
 
 // Focus over volume: nobody juggles more than this many conversations.
 // Starting an 11th requires (future feature) closing one first.
@@ -10,7 +10,7 @@ export const MAX_CONVERSATIONS = 10;
 
 const router = Router();
 
-router.use(authenticate, loadUser, requireProfile);
+router.use(authenticate, loadUser, requireProfile, rejectFrozen);
 
 // Everyone I've exchanged at least one message with.
 const conversationPartners = async (meId) => {
@@ -98,7 +98,7 @@ router.post("/:userId", async (req, res, next) => {
       return res.status(404).json({ error: "Destinatário não encontrado" });
     }
     const other = await User.findById(req.params.userId);
-    if (!other) {
+    if (!other || other.frozen) {
       return res.status(404).json({ error: "Destinatário não encontrado" });
     }
 

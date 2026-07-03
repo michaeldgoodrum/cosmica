@@ -62,6 +62,9 @@ export const likeHoroscope = (liked) =>
 export const fetchMatchProfile = (id) =>
   request(`/api/users/${id}`, { allow404: true });
 
+export const reportUser = (id, reason, details) =>
+  request(`/api/users/${id}/report`, { method: "POST", body: { reason, details } });
+
 // ── Messages ─────────────────────────────────────────────────────────────────
 
 export const fetchConversations = () => request("/api/messages");

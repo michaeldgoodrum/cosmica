@@ -25,6 +25,11 @@ const userSchema = new mongoose.Schema(
     photos: { type: [String], default: [] },
     // Questionnaire answers as option indexes — core of the matching.
     quizAnswers: { type: [Number], default: [] },
+    // Moderation: frozen at REPORT_THRESHOLD distinct reports, pending a
+    // manual review (see models/Report.js). Frozen accounts are locked out
+    // and hidden from matching.
+    frozen: { type: Boolean, default: false },
+    reviewRequestedAt: Date,
   },
   { timestamps: true }
 );
@@ -47,6 +52,8 @@ userSchema.set("toJSON", {
     delete ret.orientations;
     delete ret.showOrientation;
     delete ret.showMe;
+    delete ret.frozen;
+    delete ret.reviewRequestedAt;
     return ret;
   },
 });

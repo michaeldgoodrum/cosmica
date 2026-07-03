@@ -2,7 +2,8 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { User } from "../models/User.js";
 import { Message } from "../models/Message.js";
-import { authenticate, loadUser, requireProfile } from "../auth.js";
+import { Report, REPORT_REASONS, REPORT_THRESHOLD } from "../models/Report.js";
+import { authenticate, loadUser, requireProfile, rejectFrozen } from "../auth.js";
 import { signFromDate } from "../utils/zodiac.js";
 import { compatibility } from "../utils/compat.js";
 import { geocodeCity, distanceKm, locationOf } from "../utils/geo.js";
@@ -30,6 +31,7 @@ const ownProfile = (user) => ({
   orientations: user.orientations,
   showOrientation: user.showOrientation,
   showMe: user.showMe,
+  frozen: user.frozen, // lets the client show the suspension screen
 });
 
 // GET /api/users/me — the logged-in user's profile (404 → go to onboarding)
@@ -41,7 +43,7 @@ router.get("/me", (req, res) => {
 });
 
 // PUT /api/users/me — create or update the profile (onboarding + edits)
-router.put("/me", async (req, res, next) => {
+router.put("/me", rejectFrozen, async (req, res, next) => {
   try {
     const {
       name,
@@ -132,7 +134,7 @@ router.put("/me", async (req, res, next) => {
 });
 
 // POST /api/users/me/photos { photo } — add a profile photo (data URL)
-router.post("/me/photos", requireProfile, async (req, res, next) => {
+router.post("/me/photos", requireProfile, rejectFrozen, async (req, res, next) => {
   try {
     const { photo } = req.body;
     if (
@@ -158,7 +160,7 @@ router.post("/me/photos", requireProfile, async (req, res, next) => {
 });
 
 // DELETE /api/users/me/photos/:index — remove a photo by position
-router.delete("/me/photos/:index", requireProfile, async (req, res, next) => {
+router.delete("/me/photos/:index", requireProfile, rejectFrozen, async (req, res, next) => {
   try {
     const idx = Number(req.params.index);
     if (!Number.isInteger(idx) || idx < 0 || idx >= req.user.photos.length) {
@@ -172,15 +174,61 @@ router.delete("/me/photos/:index", requireProfile, async (req, res, next) => {
   }
 });
 
-// GET /api/users/:id — a match's public profile + compatibility with me.
-// Photos are included only when both sides sent PHOTO_UNLOCK_MESSAGES each.
-router.get("/:id", requireProfile, async (req, res, next) => {
+// POST /api/users/:id/report { reason, details? } — report a user. At
+// REPORT_THRESHOLD distinct reporters the account is frozen for review.
+router.post("/:id/report", requireProfile, rejectFrozen, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(404).json({ error: "Perfil não encontrado" });
     }
     const target = await User.findById(req.params.id);
     if (!target) {
+      return res.status(404).json({ error: "Perfil não encontrado" });
+    }
+    if (target._id.equals(req.user._id)) {
+      return res.status(400).json({ error: "Você não pode denunciar a si mesmo" });
+    }
+    if (!REPORT_REASONS.includes(req.body.reason)) {
+      return res.status(400).json({ error: "Escolha o motivo da denúncia" });
+    }
+
+    try {
+      await Report.create({
+        reporter: req.user._id,
+        reported: target._id,
+        reason: req.body.reason,
+        details: (req.body.details || "").trim() || undefined,
+      });
+    } catch (err) {
+      // Unique index: one report per person per target.
+      if (err.code !== 11000) throw err;
+      return res.status(400).json({ error: "Você já denunciou esta pessoa" });
+    }
+
+    if (!target.frozen) {
+      const count = await Report.countDocuments({ reported: target._id });
+      if (count >= REPORT_THRESHOLD) {
+        target.frozen = true;
+        target.reviewRequestedAt = new Date();
+        await target.save();
+      }
+    }
+
+    res.status(201).json({ reported: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/users/:id — a match's public profile + compatibility with me.
+// Photos are included only when both sides sent PHOTO_UNLOCK_MESSAGES each.
+router.get("/:id", requireProfile, rejectFrozen, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: "Perfil não encontrado" });
+    }
+    const target = await User.findById(req.params.id);
+    if (!target || target.frozen) {
       return res.status(404).json({ error: "Perfil não encontrado" });
     }
 

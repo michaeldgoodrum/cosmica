@@ -36,6 +36,23 @@ function RequireAuth() {
   return <Outlet />;
 }
 
+// Frozen by moderation: the only thing left to do here is log out.
+function ContaSuspensa() {
+  const { logout } = useAuth();
+  return (
+    <div className="not-found">
+      <h1>❄️</h1>
+      <p>
+        Sua conta está temporariamente suspensa enquanto nossa equipe faz uma
+        revisão. Você será avisado(a) quando ela terminar.
+      </p>
+      <button className="btn btn-ghost" onClick={logout}>
+        Sair da conta
+      </button>
+    </div>
+  );
+}
+
 // Loads the profile once authenticated; sends new users to onboarding.
 function ProfileGate() {
   const location = useLocation();
@@ -65,6 +82,7 @@ function ProfileGate() {
   );
 
   if (state.loading) return <LoadingScreen />;
+  if (state.profile?.frozen) return <ContaSuspensa />;
 
   const onboarding = location.pathname === "/cadastro";
   if (!state.profile && !onboarding) return <Navigate to="/cadastro" replace />;

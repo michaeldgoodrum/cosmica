@@ -53,3 +53,15 @@ export const requireProfile = (req, res, next) => {
   }
   next();
 };
+
+// Accounts frozen by moderation (see models/Report.js) are locked out of
+// everything except GET /users/me — the client uses that to show the
+// suspension screen.
+export const rejectFrozen = (req, res, next) => {
+  if (req.user?.frozen) {
+    return res.status(403).json({
+      error: "Sua conta está suspensa enquanto nossa equipe faz uma revisão",
+    });
+  }
+  next();
+};

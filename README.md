@@ -49,6 +49,11 @@ conversation.
 - **Like & break the ice**: like the daily horoscope or send it as a first
   message to a match.
 - **Messages**: 1:1 conversations persisted in MongoDB.
+- **Reporting & moderation**: anyone can report a profile with a mandatory
+  reason (fake profile, harassment, spam…, one report per person per target).
+  At 10 distinct reporters the account is frozen — locked out of the app,
+  hidden from matches/profiles/messages — and marked for manual review
+  (`User.reviewRequestedAt` + the `reports` collection hold the evidence).
 - **Responsive**: single column + tab bar on mobile, two equal-height columns
   on desktop (900px breakpoint).
 
@@ -162,6 +167,7 @@ mode).
 | POST   | `/api/users/me/photos`| Add profile photo (data URL, max 3)          |
 | DELETE | `/api/users/me/photos/:i` | Remove photo by index                    |
 | GET    | `/api/users/:id`      | Public profile + affinity % + distance + gated photos |
+| POST   | `/api/users/:id/report` | Report a user (`reason` required)          |
 | GET    | `/api/daily`          | Daily horoscope (+ like count) + 5 matches   |
 | POST   | `/api/daily/like`     | Like/unlike today's horoscope → `{liked, likes}` |
 | GET    | `/api/messages`       | `{max, conversations}` — list + slot cap     |

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { User } from "../models/User.js";
 import { Reading } from "../models/Reading.js";
 import { Horoscope } from "../models/Horoscope.js";
-import { authenticate, loadUser, requireProfile } from "../auth.js";
+import { authenticate, loadUser, requireProfile, rejectFrozen } from "../auth.js";
 import { pickDailyMatches } from "../utils/compat.js";
 import { todayISO } from "../utils/horoscope.js";
 import { getOrCreateHoroscope } from "../utils/horoscopeSource.js";
@@ -12,7 +12,7 @@ import { closenessForPairs } from "../utils/closeness.js";
 
 const router = Router();
 
-router.use(authenticate, loadUser, requireProfile);
+router.use(authenticate, loadUser, requireProfile, rejectFrozen);
 
 // Who fits the user's current filters (mutual gender preference + distance).
 const fits = (me, other) => genderCompatible(me, other) && withinDistance(me, other);
@@ -22,6 +22,7 @@ const revealMatches = async (me, date) => {
   const candidates = await User.find({
     _id: { $ne: me._id },
     quizAnswers: { $exists: true, $ne: [] },
+    frozen: { $ne: true },
   });
   const picked = pickDailyMatches(me, candidates.filter((c) => fits(me, c)), date);
   return picked.map(({ user, score }) => ({ user: user._id, score }));
@@ -58,9 +59,9 @@ const getOrCreateReading = async (me) => {
   await reading.populate("matches.user");
 
   // The cached reveal can go stale when preferences change mid-day (gender,
-  // show-me, max distance, city) — re-reveal if any cached match no longer
-  // fits. Deleted accounts don't trigger a re-roll.
-  if (reading.matches.some((m) => m.user && !fits(me, m.user))) {
+  // show-me, max distance, city) or when a match gets frozen — re-reveal if
+  // any cached match no longer fits. Deleted accounts don't trigger a re-roll.
+  if (reading.matches.some((m) => m.user && (m.user.frozen || !fits(me, m.user)))) {
     reading.matches = await revealMatches(me, date);
     await reading.save();
     await reading.populate("matches.user");

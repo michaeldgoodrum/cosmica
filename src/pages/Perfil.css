@@ -122,3 +122,96 @@
   padding: 13px;
   font-size: 14.5px;
 }
+
+/* Reporting */
+.perfil-report {
+  display: block;
+  margin: 18px auto 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.perfil-report:hover {
+  color: #b03a5b;
+}
+
+.report-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 61, 107, 0.45);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.report-modal {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.report-modal h3 {
+  font-size: 16px;
+}
+
+.report-sub {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.report-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-reasons .pill-option {
+  border: 2px solid #eee7ff;
+  border-radius: 999px;
+  background: #fdfcff;
+  padding: 8px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.report-reasons .pill-option.selected {
+  border-color: #b03a5b;
+  background: #fdeef3;
+  color: #b03a5b;
+}
+
+.report-modal textarea {
+  border: 2px solid #eee7ff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #fdfcff;
+  outline: none;
+  resize: vertical;
+}
+
+.report-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b03a5b;
+}
+
+.report-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
