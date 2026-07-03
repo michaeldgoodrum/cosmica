@@ -1,123 +1,127 @@
 # Amor Astral ☾
 
-App de namoro guiado pelo horóscopo: todo dia as estrelas revelam 5 pessoas em
-sintonia com você, e o horóscopo do dia pode ser curtido e enviado como
-mensagem para puxar assunto.
+Horoscope-guided dating app: every day the stars reveal 5 people in tune with
+you, and the daily horoscope can be liked or sent as an opener to start a
+conversation.
 
-**Stack:** React 19 + Vite (frontend), Express + MongoDB/Mongoose (backend em
-`server/`), Auth0 para login. Mesma estrutura do `achehoje-client`.
+**Stack:** React 19 + Vite (frontend), Express + MongoDB/Mongoose (backend in
+`server/`), Auth0 for login. Same structure as `achehoje-client`.
 
-## Funcionalidades
+## Features
 
-- **Login via Auth0** (redirect / Universal Login). Sem credenciais Auth0
-  configuradas, roda em *modo demo* para desenvolvimento local.
-- **Onboarding**: nome + data de nascimento (o signo é calculado no servidor)
-  e um questionário de 8 perguntas — o núcleo do algoritmo de matching.
-- **Leitura diária**: horóscopo do dia (determinístico por signo + data) e 5
-  matches revelados por dia, cacheados em MongoDB — a leitura é estável o dia
-  todo e muda à meia-noite.
-- **Matching**: 45% afinidade astrológica (elementos fogo/terra/ar/água) +
-  55% similaridade das respostas do questionário.
-- **Constelação interativa**: os matches do dia como estrelas em volta de
-  você; brilho = compatibilidade. Lista e mapa se destacam mutuamente.
-- **Curtir & puxar assunto**: curta o horóscopo do dia ou envie-o como
-  primeira mensagem para um match.
-- **Mensagens**: conversas 1:1 persistidas em MongoDB.
-- **Responsivo**: coluna única + tab bar no mobile, duas colunas com o céu
-  fixo no desktop (breakpoint 900px).
+- **Auth0 login** (redirect / Universal Login). Without Auth0 credentials
+  configured, it runs in *demo mode* for local development.
+- **Onboarding**: name + birth date (the sign is computed on the server) and
+  an 8-question quiz — the core of the matching algorithm.
+- **Daily reading**: horoscope of the day (deterministic per sign + date) and
+  5 matches revealed per day, cached in MongoDB — the reading is stable all
+  day and changes at midnight.
+- **Matching**: 45% astrological affinity (fire/earth/air/water elements) +
+  55% quiz answer similarity.
+- **Interactive constellation**: the day's matches as stars around you;
+  brightness = compatibility, distance = relative affinity of the day (the
+  best match sits closest). List and map highlight each other.
+- **Like & break the ice**: like the daily horoscope or send it as a first
+  message to a match.
+- **Messages**: 1:1 conversations persisted in MongoDB.
+- **Responsive**: single column + tab bar on mobile, two columns with a fixed
+  sky on desktop (900px breakpoint).
 
-## Rodando localmente
+## Running locally
 
-Requisitos: Node 20+, MongoDB local (ou Docker).
+Requirements: Node 20+, local MongoDB (or Docker).
 
 ```bash
 # 1. Backend
 cd server
 npm install
-npm run seed     # carrega 16 perfis demo (subs "seed|*")
-npm run dev      # API em http://localhost:3000
+npm run seed     # loads 16 demo profiles (subs "seed|*")
+npm run dev      # API at http://localhost:3000
 
-# 2. Frontend (na raiz)
+# 2. Frontend (at the repo root)
 npm install
-npm run dev      # http://localhost:5173 — /api é proxy para :3000
+npm run dev      # http://localhost:5173 — /api is proxied to :3000
 ```
 
-Sem `AUTH0_*` no ambiente, o backend aceita a identidade via header
-`x-demo-sub` e o frontend mostra um login de demonstração — útil para
-desenvolver sem tenant Auth0. **Nunca use o modo demo em produção.**
+Without `AUTH0_*` in the environment, the backend accepts the identity via the
+`x-demo-sub` header and the frontend shows a demo login — useful for
+developing without an Auth0 tenant. **Never use demo mode in production.**
 
-### Docker (stack completa)
+### Docker (full stack)
 
 ```bash
 docker compose up --build
-# Frontend → http://localhost:8080 (nginx faz proxy de /api)
+# Frontend → http://localhost:8080 (nginx proxies /api)
 # API      → http://localhost:3000
 ```
 
-## Configurando o Auth0
+## Configuring Auth0
 
-1. Em [manage.auth0.com](https://manage.auth0.com), crie uma **Application →
-   Single Page Application**. Em *Allowed Callback URLs*, *Logout URLs* e
-   *Web Origins*, adicione `http://localhost:5173` (e a URL de produção).
-2. Crie uma **API** (Applications → APIs) e anote o *Identifier* — ele é o
-   `AUDIENCE`.
-3. Preencha os envs:
+1. At [manage.auth0.com](https://manage.auth0.com), create an **Application →
+   Single Page Application**. Under *Allowed Callback URLs*, *Logout URLs*
+   and *Web Origins*, add `http://localhost:5173` (and the production URL).
+2. Create an **API** (Applications → APIs) and note the *Identifier* — it is
+   the `AUDIENCE`.
+3. Fill in the envs:
 
 ```bash
-# .env (frontend — ver .env.example)
-VITE_AUTH0_DOMAIN=seu-tenant.us.auth0.com
+# .env (frontend — see .env.example)
+VITE_AUTH0_DOMAIN=your-tenant.us.auth0.com
 VITE_AUTH0_CLIENT_ID=xxxxxxxx
 VITE_AUTH0_AUDIENCE=https://api.amorastral.com
 
-# server/.env (backend — ver server/.env.example)
-AUTH0_DOMAIN=seu-tenant.us.auth0.com
+# server/.env (backend — see server/.env.example)
+AUTH0_DOMAIN=your-tenant.us.auth0.com
 AUTH0_AUDIENCE=https://api.amorastral.com
 ```
 
-O backend valida o JWT via JWKS (`express-oauth2-jwt-bearer`); o `sub` do
-token identifica o usuário (`User.sub`).
+The backend validates the JWT via JWKS (`express-oauth2-jwt-bearer`); the
+token's `sub` identifies the user (`User.sub`).
 
-## Testes
+## Tests
 
 ```bash
 cd server
-npm test         # node --test — unidade (zodíaco/compatibilidade/horóscopo)
-                 # + API (supertest contra MongoDB em memória)
+npm test         # node --test — unit (zodiac/compatibility/horoscope)
+                 # + API (supertest against in-memory MongoDB)
+
+# frontend (at the repo root)
+npm test         # node --test — unit (constellation geometry)
 ```
 
-Defina `MONGO_TEST_URI` para rodar os testes de API contra um MongoDB
-existente em vez do `mongodb-memory-server`.
+Set `MONGO_TEST_URI` to run the API tests against an existing MongoDB instead
+of `mongodb-memory-server`.
 
-## Estrutura
+## Structure
 
 ```
 src/                  # frontend (Vite + React)
-  api/                # camada de API (fetch + token Auth0)
-  auth/               # AuthProvider (Auth0 ⇄ modo demo)
+  api/                # API layer (fetch + Auth0 token)
+  auth/               # AuthProvider (Auth0 ⇄ demo mode)
   components/         # Navbar, HoroscopeCard, DailyReveal, ConstellationMap...
   pages/              # Entrar, Cadastro, Hoje, Perfil, Mensagens, Conversa
-  utils/              # zodíaco, compatibilidade, horóscopo (espelhados no server)
-  data/quiz.js        # as 8 perguntas do questionário
+  utils/              # zodiac, compatibility, horoscope (mirrored in server)
+  data/quiz.js        # the 8 quiz questions
 server/
-  src/models/         # User, Reading (leitura diária), Message
+  src/models/         # User, Reading (daily reading), Message
   src/routes/         # /api/users, /api/daily, /api/messages
-  src/utils/          # zodíaco, compatibilidade, horóscopo (fonte da verdade)
-  src/seed.js         # perfis demo
+  src/utils/          # zodiac, compatibility, horoscope (source of truth)
+  src/seed.js         # demo profiles
   test/               # node --test + supertest
 ```
 
 ## API
 
-Todas as rotas exigem autenticação (Bearer JWT do Auth0, ou `x-demo-sub` no
-modo demo).
+All routes require authentication (Auth0 Bearer JWT, or `x-demo-sub` in demo
+mode).
 
-| Método | Rota                  | Descrição                                    |
+| Method | Route                 | Description                                  |
 | ------ | --------------------- | -------------------------------------------- |
-| GET    | `/api/users/me`       | Perfil próprio (404 → fazer onboarding)      |
-| PUT    | `/api/users/me`       | Criar/atualizar perfil + respostas do quiz   |
-| GET    | `/api/users/:id`      | Perfil público + % de sintonia               |
-| GET    | `/api/daily`          | Horóscopo do dia + 5 matches revelados       |
-| POST   | `/api/daily/like`     | Curtir/descurtir o horóscopo de hoje         |
-| GET    | `/api/messages`       | Lista de conversas                           |
-| GET    | `/api/messages/:id`   | Thread com uma pessoa                        |
-| POST   | `/api/messages/:id`   | Enviar mensagem (`isOpener` = horóscopo)     |
+| GET    | `/api/users/me`       | Own profile (404 → do onboarding)            |
+| PUT    | `/api/users/me`       | Create/update profile + quiz answers         |
+| GET    | `/api/users/:id`      | Public profile + affinity %                  |
+| GET    | `/api/daily`          | Daily horoscope + 5 revealed matches         |
+| POST   | `/api/daily/like`     | Like/unlike today's horoscope                |
+| GET    | `/api/messages`       | Conversation list                            |
+| GET    | `/api/messages/:id`   | Thread with one person                       |
+| POST   | `/api/messages/:id`   | Send message (`isOpener` = horoscope)        |

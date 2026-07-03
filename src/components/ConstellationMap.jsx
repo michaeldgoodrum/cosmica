@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { signById } from "../utils/zodiac.js";
+import { starRadius, starDistances } from "../utils/constellation.js";
 import "./ConstellationMap.css";
 
-// Fixed star slots around "you" (viewBox 640×520) — matches the mockup.
+// Fixed directions around "you" (viewBox 640×520) — angles match the mockup;
+// the actual distance from center is set per-star by the score.
 const SLOTS = [
   [200, 120],
   [475, 150],
@@ -13,6 +15,13 @@ const SLOTS = [
 ];
 
 const CENTER = [320, 270];
+
+const ANGLES = SLOTS.map(([x, y]) => {
+  const dx = x - CENTER[0];
+  const dy = y - CENTER[1];
+  const len = Math.hypot(dx, dy);
+  return [dx / len, dy / len];
+});
 
 // Deterministic faint background stars (no re-twinkle on re-render).
 const BG_STARS = Array.from({ length: 60 }, (_, i) => {
@@ -25,20 +34,21 @@ const BG_STARS = Array.from({ length: 60 }, (_, i) => {
   };
 });
 
-// Star size scales with compatibility score.
-const starRadius = (score) => 5 + Math.max(0, score - 70) * 0.22;
-
 export default function ConstellationMap({ matches, selected, onSelect }) {
   const navigate = useNavigate();
 
   const stars = useMemo(
     () =>
-      matches.slice(0, SLOTS.length).map((m, i) => ({
-        ...m,
-        x: SLOTS[i][0],
-        y: SLOTS[i][1],
-        r: starRadius(m.score),
-      })),
+      {
+        const shown = matches.slice(0, SLOTS.length);
+        const dists = starDistances(shown.map((m) => m.score));
+        return shown.map((m, i) => ({
+          ...m,
+          x: CENTER[0] + ANGLES[i][0] * dists[i],
+          y: CENTER[1] + ANGLES[i][1] * dists[i],
+          r: starRadius(m.score),
+        }));
+      },
     [matches]
   );
 
