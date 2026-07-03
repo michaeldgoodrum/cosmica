@@ -30,6 +30,15 @@ export default function HoroscopeCard({ daily, onLike, matches = [] }) {
 
       <p className="horoscope-text">{daily.horoscope}</p>
 
+      {daily.likes > 0 && (
+        <p className="like-count">
+          💜{" "}
+          {daily.likes === 1
+            ? "1 pessoa curtiu este horóscopo"
+            : `${daily.likes} pessoas curtiram este horóscopo`}
+        </p>
+      )}
+
       <div className="horoscope-actions">
         <button
           className={`btn btn-ghost like-btn${daily.liked ? " liked" : ""}`}

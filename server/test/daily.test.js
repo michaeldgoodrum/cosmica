@@ -5,6 +5,8 @@ import request from "supertest";
 // Demo-auth mode must be active regardless of the shell's environment.
 delete process.env.AUTH0_DOMAIN;
 delete process.env.AUTH0_AUDIENCE;
+// No network in tests — horoscopes come from the local generator.
+process.env.HOROSCOPE_REMOTE = "off";
 
 const { createApp } = await import("../src/app.js");
 const { User } = await import("../src/models/User.js");
@@ -15,15 +17,18 @@ const db = await import("./helpers/db.js");
 const app = createApp();
 const ME = "demo|tester";
 
-const createProfile = () =>
-  request(app).put("/api/users/me").set("x-demo-sub", ME).send({
-    name: "Jordan",
-    birthDate: "1995-12-30",
+const createProfile = (sub = ME, name = "Jordan") =>
+  request(app).put("/api/users/me").set("x-demo-sub", sub).send({
+    name,
+    birthDate: "1995-12-30", // capricórnio
     city: "São Paulo, SP",
     bio: "teste",
     avatar: "🌙",
     quizAnswers: [0, 1, 2, 3, 0, 1, 2, 3],
   });
+
+const like = (sub, liked) =>
+  request(app).post("/api/daily/like").set("x-demo-sub", sub).send({ liked });
 
 describe("daily reading API", () => {
   before(db.connect);
@@ -58,6 +63,7 @@ describe("daily reading API", () => {
     assert.equal(typeof res.body.horoscope, "string");
     assert.ok(res.body.horoscope.length > 20);
     assert.equal(res.body.liked, false);
+    assert.equal(res.body.likes, 0);
     assert.equal(res.body.matches.length, 5);
     for (const m of res.body.matches) {
       assert.ok(m.user.id);
@@ -78,14 +84,32 @@ describe("daily reading API", () => {
   });
 
   it("persists likes on today's horoscope", async () => {
-    await request(app)
-      .post("/api/daily/like")
-      .set("x-demo-sub", ME)
-      .send({ liked: true })
-      .expect(200);
+    await like(ME, true).expect(200);
 
     const res = await request(app).get("/api/daily").set("x-demo-sub", ME);
     assert.equal(res.body.liked, true);
+    assert.equal(res.body.likes, 1);
+  });
+
+  it("counts likes across everyone with the same sign", async () => {
+    const OTHER = "demo|tester2";
+    await createProfile(OTHER, "Luna"); // same birth date → same sign
+
+    await like(ME, true);
+    const res = await like(OTHER, true).expect(200);
+    assert.equal(res.body.likes, 2);
+
+    // Same message for both — likes belong to the shared horoscope of the day.
+    const mine = await request(app).get("/api/daily").set("x-demo-sub", ME);
+    const theirs = await request(app).get("/api/daily").set("x-demo-sub", OTHER);
+    assert.equal(mine.body.horoscope, theirs.body.horoscope);
+    assert.equal(mine.body.likes, 2);
+
+    // Unliking gives the like back; repeating a like never double-counts.
+    const unliked = await like(OTHER, false);
+    assert.equal(unliked.body.likes, 1);
+    const again = await like(ME, true);
+    assert.equal(again.body.likes, 1);
   });
 });
 

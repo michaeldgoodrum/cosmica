@@ -13,9 +13,18 @@ conversation.
   configured, it runs in *demo mode* for local development.
 - **Onboarding**: name + birth date (the sign is computed on the server) and
   an 8-question quiz — the core of the matching algorithm.
-- **Daily reading**: horoscope of the day (deterministic per sign + date) and
-  5 matches revealed per day, cached in MongoDB — the reading is stable all
-  day and changes at midnight.
+- **Daily reading**: horoscope of the day and 5 matches revealed per day,
+  cached in MongoDB — the reading is stable all day and changes at midnight.
+- **Horoscope messages**: fetched on demand from a free public API
+  ([Ohmanda](https://ohmanda.com/api/horoscope/)), translated to pt-BR
+  ([MyMemory](https://mymemory.translated.net/doc/spec.php)) and stored in the
+  `horoscopes` collection — one message per sign per day, so a year of
+  distinct messages accumulates as the app runs. The API only publishes each
+  day's text on the day (no past/future dates), and a local deterministic
+  generator covers API outages. `npm run fetch:horoscopes` warms all 12 signs
+  at once (good as a daily cron).
+- **Like counts**: likes are tallied per horoscope message, and the card shows
+  how many people liked today's ("N pessoas curtiram este horóscopo").
 - **Matching**: 45% astrological affinity (fire/earth/air/water elements) +
   55% quiz answer similarity.
 - **Interactive constellation**: the day's matches as stars around you;
@@ -38,6 +47,10 @@ npm install
 npm run seed     # loads 16 demo profiles (subs "seed|*")
 npm run dev      # API at http://localhost:3000
 
+# optional: pre-fetch today's horoscopes for all 12 signs (also happens
+# on demand per sign when someone opens the app)
+npm run fetch:horoscopes
+
 # 2. Frontend (at the repo root)
 npm install
 npm run dev      # http://localhost:5173 — /api is proxied to :3000
@@ -46,6 +59,12 @@ npm run dev      # http://localhost:5173 — /api is proxied to :3000
 Without `AUTH0_*` in the environment, the backend accepts the identity via the
 `x-demo-sub` header and the frontend shows a demo login — useful for
 developing without an Auth0 tenant. **Never use demo mode in production.**
+
+Horoscope fetching is configured via env (see `server/.env.example`):
+`HOROSCOPE_REMOTE=off` disables the external API (offline dev / tests);
+`MYMEMORY_EMAIL` raises MyMemory's free translation quota from ~5k to ~50k
+chars/day (recommended — a full day of 12 signs needs ~10k); and
+`HOROSCOPE_API_URL` / `TRANSLATE_API_URL` override the endpoints.
 
 ### Docker (full stack)
 
@@ -103,11 +122,12 @@ src/                  # frontend (Vite + React)
   utils/              # zodiac (mirrored in server), dates, constellation geometry
   data/quiz.js        # the 8 quiz questions
 server/
-  src/models/         # User, Reading (daily reading), Message
+  src/models/         # User, Reading (daily reading), Horoscope, Message
   src/routes/         # /api/users, /api/daily, /api/messages
-  src/utils/          # zodiac, compatibility, horoscope (source of truth)
+  src/utils/          # zodiac, compatibility, horoscope generator + source
   src/seed.js         # demo profiles
-  test/               # node --test + supertest
+  src/fetchHoroscopes.js  # warm today's 12 messages (daily cron)
+  test/               # node --test + supertest (external APIs stubbed)
 ```
 
 ## API
@@ -120,8 +140,8 @@ mode).
 | GET    | `/api/users/me`       | Own profile (404 → do onboarding)            |
 | PUT    | `/api/users/me`       | Create/update profile + quiz answers         |
 | GET    | `/api/users/:id`      | Public profile + affinity %                  |
-| GET    | `/api/daily`          | Daily horoscope + 5 revealed matches         |
-| POST   | `/api/daily/like`     | Like/unlike today's horoscope                |
+| GET    | `/api/daily`          | Daily horoscope (+ like count) + 5 matches   |
+| POST   | `/api/daily/like`     | Like/unlike today's horoscope → `{liked, likes}` |
 | GET    | `/api/messages`       | Conversation list                            |
 | GET    | `/api/messages/:id`   | Thread with one person                       |
 | POST   | `/api/messages/:id`   | Send message (`isOpener` = horoscope)        |

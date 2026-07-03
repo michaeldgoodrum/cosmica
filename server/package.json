@@ -9,6 +9,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "seed": "node src/seed.js",
+    "fetch:horoscopes": "node src/fetchHoroscopes.js",
     "test": "node --test"
   },
   "dependencies": {

@@ -30,12 +30,19 @@ export default function Hoje() {
     };
   }, []);
 
+  const bump = (d, liked) => ({
+    ...d,
+    liked,
+    likes: Math.max(0, (d.likes ?? 0) + (liked ? 1 : -1)),
+  });
+
   const onLike = async (liked) => {
-    setDaily((d) => ({ ...d, liked })); // optimistic
+    setDaily((d) => bump(d, liked)); // optimistic
     try {
-      await likeHoroscope(liked);
+      const { likes } = await likeHoroscope(liked);
+      setDaily((d) => ({ ...d, likes })); // server count is authoritative
     } catch {
-      setDaily((d) => ({ ...d, liked: !liked }));
+      setDaily((d) => bump(d, !liked));
     }
   };
 
