@@ -6,7 +6,7 @@
 // login keeps the whole app usable — same pattern as the api layer's
 // placeholder-data fallback.
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { AuthContext } from "./context.js";
 import { setAuth } from "../api/index.js";
@@ -27,7 +27,11 @@ function Auth0Bridge({ children }) {
     getAccessTokenSilently,
   } = useAuth0();
 
-  useEffect(() => {
+  // Registered during render, not in an effect: children's mount effects run
+  // before a parent's, so an effect here loses the race and the app's first
+  // fetch goes out unauthenticated (prod-only — StrictMode's second effect
+  // pass masks it in dev).
+  useMemo(() => {
     setAuth({
       getToken: isAuthenticated ? () => getAccessTokenSilently() : null,
       sub: user?.sub || null,
@@ -60,7 +64,8 @@ function DemoAuthProvider({ children }) {
     () => localStorage.getItem(DEMO_KEY) === "1"
   );
 
-  useEffect(() => {
+  // During render, before children mount — see the note in Auth0Bridge.
+  useMemo(() => {
     setAuth({ getToken: null, sub: loggedIn ? DEMO_USER.sub : null });
   }, [loggedIn]);
 
