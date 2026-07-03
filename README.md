@@ -100,7 +100,7 @@ src/                  # frontend (Vite + React)
   auth/               # AuthProvider (Auth0 ⇄ demo mode)
   components/         # Navbar, HoroscopeCard, DailyReveal, ConstellationMap...
   pages/              # Entrar, Cadastro, Hoje, Perfil, Mensagens, Conversa
-  utils/              # zodiac, compatibility, horoscope (mirrored in server)
+  utils/              # zodiac (mirrored in server), dates, constellation geometry
   data/quiz.js        # the 8 quiz questions
 server/
   src/models/         # User, Reading (daily reading), Message

@@ -5,12 +5,6 @@ const MESES = [
   "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
-export const todayISO = () => {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
-
 // "2026-07-02" → "2 de julho"
 export const formatDateLong = (iso) => {
   const [, m, d] = iso.split("-").map(Number);

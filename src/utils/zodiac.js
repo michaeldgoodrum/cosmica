@@ -1,5 +1,6 @@
 // Zodiac reference data + sign math. Mirrored in server/src/utils/zodiac.js —
-// keep the two in sync so placeholder scores match the live API.
+// keep the two in sync (the client shows the sign instantly during signup;
+// the server's copy is the source of truth).
 
 export const SIGNS = [
   { id: "aries", nome: "Áries", symbol: "♈", element: "fogo" },
@@ -50,21 +51,3 @@ export const signFromDate = (date) => {
   }
   return "capricornio"; // wraps the year boundary (22/12 – 19/01)
 };
-
-// Affinity between elements, 0..1. Classic astrology: fire+air and
-// earth+water feed each other; same element understands each other.
-const ELEMENT_AFFINITY = {
-  "fogo:ar": 0.95,
-  "terra:agua": 0.95,
-  "fogo:fogo": 0.85,
-  "terra:terra": 0.85,
-  "ar:ar": 0.85,
-  "agua:agua": 0.85,
-  "ar:agua": 0.65,
-  "fogo:terra": 0.55,
-  "ar:terra": 0.5,
-  "fogo:agua": 0.45,
-};
-
-export const elementAffinity = (a, b) =>
-  ELEMENT_AFFINITY[`${a}:${b}`] ?? ELEMENT_AFFINITY[`${b}:${a}`] ?? 0.5;
