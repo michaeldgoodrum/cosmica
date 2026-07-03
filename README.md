@@ -80,7 +80,11 @@ docker compose up --build
    Single Page Application**. Under *Allowed Callback URLs*, *Logout URLs*
    and *Web Origins*, add `http://localhost:5173` (and the production URL).
 2. Create an **API** (Applications → APIs) and note the *Identifier* — it is
-   the `AUDIENCE`.
+   the `AUDIENCE`. Prefer a URN identifier (e.g. `urn:amor-astral:api`):
+   `https://` identifiers on domains you don't own can be registered but then
+   rejected at `/authorize` with a misleading *"Service not found"*. If the
+   tenant defaults to per-app authorization, also enable **User-delegated
+   Access** for the SPA under the API's *Application Access* tab.
 3. Fill in the envs:
 
 ```bash
