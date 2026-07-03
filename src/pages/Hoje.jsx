@@ -68,7 +68,7 @@ export default function Hoje() {
       </p>
 
       <div className="hoje-layout">
-        <div>
+        <div className="hoje-list-col">
           <HoroscopeCard daily={daily} onLike={onLike} matches={daily.matches} />
           <DailyReveal
             matches={daily.matches}

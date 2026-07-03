@@ -24,8 +24,8 @@ conversation.
 - **Like & break the ice**: like the daily horoscope or send it as a first
   message to a match.
 - **Messages**: 1:1 conversations persisted in MongoDB.
-- **Responsive**: single column + tab bar on mobile, two columns with a fixed
-  sky on desktop (900px breakpoint).
+- **Responsive**: single column + tab bar on mobile, two equal-height columns
+  on desktop (900px breakpoint).
 
 ## Running locally
 

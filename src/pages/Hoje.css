@@ -12,12 +12,41 @@
 @media (min-width: 900px) {
   .hoje-layout {
     grid-template-columns: minmax(420px, 1fr) 1.35fr;
-    align-items: start;
+    /* Columns stretch to the same height so their bottom edges align;
+       each column flexes its main card to absorb the difference. */
+    align-items: stretch;
+  }
+
+  .hoje-list-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hoje-list-col .reveal {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hoje-list-col .reveal-countdown {
+    margin-top: auto;
   }
 
   .hoje-sky-col {
-    position: sticky;
-    top: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hoje-sky-col .sky {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The svg letterboxes (xMidYMid) into whatever height is left over. */
+  .hoje-sky-col .sky svg {
+    flex: 1;
+    min-height: 0;
   }
 
   .hoje-greeting {
