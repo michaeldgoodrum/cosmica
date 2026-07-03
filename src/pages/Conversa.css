@@ -142,3 +142,10 @@
 .conversa-input-row .btn {
   border-radius: 999px;
 }
+
+.conversa-error {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b03a5b;
+}

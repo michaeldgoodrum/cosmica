@@ -59,6 +59,45 @@
   font-weight: 500;
 }
 
+.perfil-fotos {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.perfil-fotos img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+
+.perfil-fotos-lock {
+  margin-top: 20px;
+  background: #f1ecfc;
+  border-radius: 18px;
+  padding: 16px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.perfil-fotos-lock b {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.perfil-fotos-lock span {
+  display: block;
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .perfil-msg {
   margin-top: 24px;
   width: 100%;

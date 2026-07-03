@@ -27,6 +27,17 @@ conversation.
   how many people liked today's ("N pessoas curtiram este horóscopo").
 - **Matching**: 45% astrological affinity (fire/earth/air/water elements) +
   55% quiz answer similarity.
+- **Max distance**: cities are geocoded on profile save (free Nominatim/OSM),
+  and each user can cap how far matches may live. The tighter of the two caps
+  applies, and profiles without coordinates are never filtered out.
+- **Conversation cap**: at most 10 conversations at a time — starting an 11th
+  is blocked (existing threads and receiving always flow).
+- **Living constellation**: each day you chat with a match their star drifts
+  closer; each silent day it drifts away (±7 steps over a 14-day window,
+  derived from message history).
+- **Photos, earned**: up to 3 profile photos (stored as client-resized data
+  URLs). A match only sees them after BOTH sides sent 50 messages each — the
+  profile shows the progress until then.
 - **Interactive constellation**: the day's matches as stars around you;
   brightness = compatibility, distance = relative affinity of the day (the
   best match sits closest). List and map highlight each other.
@@ -128,7 +139,7 @@ src/                  # frontend (Vite + React)
 server/
   src/models/         # User, Reading (daily reading), Horoscope, Message
   src/routes/         # /api/users, /api/daily, /api/messages
-  src/utils/          # zodiac, compatibility, horoscope generator + source
+  src/utils/          # zodiac, compatibility, horoscope, geo, closeness
   src/seed.js         # demo profiles
   src/fetchHoroscopes.js  # warm today's 12 messages (daily cron)
   test/               # node --test + supertest (external APIs stubbed)
@@ -141,11 +152,13 @@ mode).
 
 | Method | Route                 | Description                                  |
 | ------ | --------------------- | -------------------------------------------- |
-| GET    | `/api/users/me`       | Own profile (404 → do onboarding)            |
-| PUT    | `/api/users/me`       | Create/update profile + quiz answers         |
-| GET    | `/api/users/:id`      | Public profile + affinity %                  |
+| GET    | `/api/users/me`       | Own profile incl. photos (404 → onboarding)  |
+| PUT    | `/api/users/me`       | Create/update profile (+ `maxDistanceKm`)    |
+| POST   | `/api/users/me/photos`| Add profile photo (data URL, max 3)          |
+| DELETE | `/api/users/me/photos/:i` | Remove photo by index                    |
+| GET    | `/api/users/:id`      | Public profile + affinity % + distance + gated photos |
 | GET    | `/api/daily`          | Daily horoscope (+ like count) + 5 matches   |
 | POST   | `/api/daily/like`     | Like/unlike today's horoscope → `{liked, likes}` |
-| GET    | `/api/messages`       | Conversation list                            |
+| GET    | `/api/messages`       | `{max, conversations}` — list + slot cap     |
 | GET    | `/api/messages/:id`   | Thread with one person                       |
-| POST   | `/api/messages/:id`   | Send message (`isOpener` = horoscope)        |
+| POST   | `/api/messages/:id`   | Send message (400 when starting past the cap)|

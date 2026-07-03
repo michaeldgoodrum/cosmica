@@ -1,7 +1,15 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { starRadius, starDistances, NEAR, FAR } from "./constellation.js";
+import {
+  starRadius,
+  starDistances,
+  NEAR,
+  FAR,
+  CLOSENESS_STEP,
+  MIN_DIST,
+  MAX_DIST,
+} from "./constellation.js";
 
 describe("starRadius", () => {
   it("stays at the minimum up to 70%", () => {
@@ -39,5 +47,20 @@ describe("starDistances", () => {
 
   it("parks everyone mid-ring when all scores tie", () => {
     assert.deepEqual(starDistances([60, 60, 60]), [165, 165, 165]);
+  });
+
+  it("pulls chatty stars closer and pushes silent ones away", () => {
+    const [quiet, chatty, ghosted] = starDistances(
+      [60, 60, 60],
+      [0, 3, -3]
+    );
+    assert.equal(chatty, quiet - 3 * CLOSENESS_STEP);
+    assert.equal(ghosted, quiet + 3 * CLOSENESS_STEP);
+  });
+
+  it("clamps closeness shifts inside the ring", () => {
+    const [nearest, farthest] = starDistances([90, 40], [7, -7]);
+    assert.equal(nearest, MIN_DIST); // NEAR − 63 would leave the ring
+    assert.equal(farthest, MAX_DIST); // FAR + 63 likewise
   });
 });

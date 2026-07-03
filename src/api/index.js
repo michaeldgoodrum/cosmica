@@ -44,6 +44,12 @@ export const fetchMe = () => request("/api/users/me", { allow404: true });
 export const saveProfile = (data) =>
   request("/api/users/me", { method: "PUT", body: data });
 
+export const addPhoto = (photo) =>
+  request("/api/users/me/photos", { method: "POST", body: { photo } });
+
+export const removePhoto = (index) =>
+  request(`/api/users/me/photos/${index}`, { method: "DELETE" });
+
 // ── Daily reading ────────────────────────────────────────────────────────────
 
 export const fetchDaily = () => request("/api/daily");

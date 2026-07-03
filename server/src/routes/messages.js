@@ -4,9 +4,22 @@ import { User } from "../models/User.js";
 import { Message } from "../models/Message.js";
 import { authenticate, loadUser, requireProfile } from "../auth.js";
 
+// Focus over volume: nobody juggles more than this many conversations.
+// Starting an 11th requires (future feature) closing one first.
+export const MAX_CONVERSATIONS = 10;
+
 const router = Router();
 
 router.use(authenticate, loadUser, requireProfile);
+
+// Everyone I've exchanged at least one message with.
+const conversationPartners = async (meId) => {
+  const [tos, froms] = await Promise.all([
+    Message.distinct("to", { from: meId }),
+    Message.distinct("from", { to: meId }),
+  ]);
+  return new Set([...tos, ...froms].map(String));
+};
 
 const toClient = (msg, meId) => ({
   id: msg._id.toString(),
@@ -34,8 +47,9 @@ router.get("/", async (req, res, next) => {
     const others = await User.find({ _id: { $in: [...latestByOther.keys()] } });
     const byId = new Map(others.map((u) => [u._id.toString(), u]));
 
-    res.json(
-      [...latestByOther.entries()]
+    res.json({
+      max: MAX_CONVERSATIONS,
+      conversations: [...latestByOther.entries()]
         .filter(([otherId]) => byId.has(otherId))
         .map(([otherId, m]) => ({
           user: byId.get(otherId),
@@ -45,8 +59,8 @@ router.get("/", async (req, res, next) => {
             fromMe: m.from.equals(meId),
             isOpener: m.isOpener,
           },
-        }))
-    );
+        })),
+    });
   } catch (err) {
     next(err);
   }
@@ -91,6 +105,23 @@ router.post("/:userId", async (req, res, next) => {
     const text = (req.body.text || "").trim();
     if (!text) {
       return res.status(400).json({ error: "Mensagem vazia" });
+    }
+
+    // The cap only gates NEW conversations — existing threads always flow.
+    const meId = req.user._id;
+    const talkedBefore = await Message.exists({
+      $or: [
+        { from: meId, to: other._id },
+        { from: other._id, to: meId },
+      ],
+    });
+    if (!talkedBefore) {
+      const partners = await conversationPartners(meId);
+      if (partners.size >= MAX_CONVERSATIONS) {
+        return res.status(400).json({
+          error: `Você já tem ${MAX_CONVERSATIONS} conversas em andamento — as estrelas pedem foco ✨`,
+        });
+      }
     }
 
     const msg = await Message.create({

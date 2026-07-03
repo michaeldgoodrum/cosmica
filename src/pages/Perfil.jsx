@@ -43,7 +43,7 @@ export default function Perfil() {
     );
   }
 
-  const { user, score } = data;
+  const { user, score, distanceKm, photos } = data;
   const sign = signById(user.sign);
 
   return (
@@ -58,6 +58,9 @@ export default function Perfil() {
           {sign?.symbol} {sign?.nome} · elemento {sign?.element}
         </div>
         {user.city && <div className="perfil-city">📍 {user.city}</div>}
+        {distanceKm != null && (
+          <div className="perfil-city">📏 a ~{distanceKm} km de você</div>
+        )}
 
         {score != null && (
           <div className="perfil-score">
@@ -67,6 +70,28 @@ export default function Perfil() {
         )}
 
         {user.bio && <p className="perfil-bio">“{user.bio}”</p>}
+
+        {photos?.total > 0 &&
+          (photos.unlocked ? (
+            <div className="perfil-fotos">
+              {photos.items.map((p, i) => (
+                <img key={i} src={p} alt={`Foto de ${user.name}`} />
+              ))}
+            </div>
+          ) : (
+            <div className="perfil-fotos-lock">
+              <b>
+                🔒 {user.name} tem {photos.total}{" "}
+                {photos.total === 1 ? "foto guardada" : "fotos guardadas"}
+              </b>
+              Elas se revelam quando vocês dois enviarem {photos.needed}{" "}
+              mensagens cada.
+              <span>
+                você {photos.mineSent}/{photos.needed} · {user.name}{" "}
+                {photos.theirsSent}/{photos.needed}
+              </span>
+            </div>
+          ))}
 
         <button
           className="btn btn-solid perfil-msg"

@@ -1,26 +1,41 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { User } from "../models/User.js";
+import { Message } from "../models/Message.js";
 import { authenticate, loadUser, requireProfile } from "../auth.js";
 import { signFromDate } from "../utils/zodiac.js";
 import { compatibility } from "../utils/compat.js";
+import { geocodeCity, distanceKm, locationOf } from "../utils/geo.js";
+
+export const MAX_PHOTOS = 3;
+// Photos unlock between two people once BOTH sent this many messages.
+export const PHOTO_UNLOCK_MESSAGES = 50;
+
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 const router = Router();
 
 router.use(authenticate, loadUser);
+
+// The own-profile shape: toJSON plus the private fields only their owner sees.
+const ownProfile = (user) => ({
+  ...user.toJSON(),
+  photos: user.photos,
+});
 
 // GET /api/users/me — the logged-in user's profile (404 → go to onboarding)
 router.get("/me", (req, res) => {
   if (!req.user) {
     return res.status(404).json({ error: "Perfil não encontrado" });
   }
-  res.json(req.user);
+  res.json(ownProfile(req.user));
 });
 
 // PUT /api/users/me — create or update the profile (onboarding + edits)
 router.put("/me", async (req, res, next) => {
   try {
-    const { name, birthDate, city, bio, avatar, quizAnswers } = req.body;
+    const { name, birthDate, city, bio, avatar, quizAnswers, maxDistanceKm } =
+      req.body;
 
     if (!name?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate || "")) {
       return res
@@ -34,6 +49,20 @@ router.put("/me", async (req, res, next) => {
     ) {
       return res.status(400).json({ error: "Respostas do quiz inválidas" });
     }
+    if (
+      maxDistanceKm != null &&
+      (typeof maxDistanceKm !== "number" ||
+        !Number.isFinite(maxDistanceKm) ||
+        maxDistanceKm <= 0)
+    ) {
+      return res.status(400).json({ error: "Distância máxima inválida" });
+    }
+
+    // Geocode only when the city actually changed — Nominatim is rate-limited
+    // and the coordinates are stable.
+    const existing = await User.findOne({ sub: req.userSub });
+    const newCity = city || "";
+    const cityChanged = !existing || (existing.city || "") !== newCity;
 
     const user = await User.findOneAndUpdate(
       { sub: req.userSub },
@@ -42,9 +71,11 @@ router.put("/me", async (req, res, next) => {
         name: name.trim(),
         birthDate,
         sign: signFromDate(birthDate),
-        city: city || "",
+        city: newCity,
         bio: bio || "",
         avatar: avatar || "🌟",
+        maxDistanceKm: maxDistanceKm ?? null,
+        ...(cityChanged ? { location: (await geocodeCity(newCity)) ?? null } : {}),
         ...(quizAnswers != null
           ? { quizAnswers: quizAnswers.map((a) => (a == null ? -1 : a)) }
           : {}),
@@ -52,13 +83,55 @@ router.put("/me", async (req, res, next) => {
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
 
-    res.json(user);
+    res.json(ownProfile(user));
   } catch (err) {
     next(err);
   }
 });
 
-// GET /api/users/:id — a match's public profile + compatibility with me
+// POST /api/users/me/photos { photo } — add a profile photo (data URL)
+router.post("/me/photos", requireProfile, async (req, res, next) => {
+  try {
+    const { photo } = req.body;
+    if (
+      typeof photo !== "string" ||
+      photo.length > 1_000_000 ||
+      !PHOTO_RE.test(photo)
+    ) {
+      return res
+        .status(400)
+        .json({ error: "Foto inválida — use JPEG, PNG ou WebP de até ~700KB" });
+    }
+    if (req.user.photos.length >= MAX_PHOTOS) {
+      return res
+        .status(400)
+        .json({ error: `Limite de ${MAX_PHOTOS} fotos atingido` });
+    }
+    req.user.photos.push(photo);
+    await req.user.save();
+    res.status(201).json(ownProfile(req.user));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/users/me/photos/:index — remove a photo by position
+router.delete("/me/photos/:index", requireProfile, async (req, res, next) => {
+  try {
+    const idx = Number(req.params.index);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= req.user.photos.length) {
+      return res.status(404).json({ error: "Foto não encontrada" });
+    }
+    req.user.photos.splice(idx, 1);
+    await req.user.save();
+    res.json(ownProfile(req.user));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/users/:id — a match's public profile + compatibility with me.
+// Photos are included only when both sides sent PHOTO_UNLOCK_MESSAGES each.
 router.get("/:id", requireProfile, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -68,7 +141,34 @@ router.get("/:id", requireProfile, async (req, res, next) => {
     if (!target) {
       return res.status(404).json({ error: "Perfil não encontrado" });
     }
-    res.json({ user: target, score: compatibility(req.user, target) });
+
+    // Counting stops at the threshold — the exact total doesn't matter.
+    const sent = (a, b) =>
+      Message.countDocuments({ from: a, to: b }, { limit: PHOTO_UNLOCK_MESSAGES });
+    const [mineSent, theirsSent] = await Promise.all([
+      sent(req.user._id, target._id),
+      sent(target._id, req.user._id),
+    ]);
+    const unlocked =
+      mineSent >= PHOTO_UNLOCK_MESSAGES && theirsSent >= PHOTO_UNLOCK_MESSAGES;
+
+    const myLoc = locationOf(req.user);
+    const theirLoc = locationOf(target);
+
+    res.json({
+      user: target,
+      score: compatibility(req.user, target),
+      distanceKm:
+        myLoc && theirLoc ? Math.round(distanceKm(myLoc, theirLoc)) : null,
+      photos: {
+        total: target.photos.length,
+        unlocked,
+        items: unlocked ? target.photos : [],
+        mineSent,
+        theirsSent,
+        needed: PHOTO_UNLOCK_MESSAGES,
+      },
+    });
   } catch (err) {
     next(err);
   }

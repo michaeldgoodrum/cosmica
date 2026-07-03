@@ -48,3 +48,25 @@
   font-weight: 700;
   color: var(--muted);
 }
+
+.mensagens-slots {
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  padding: 4px 12px;
+  vertical-align: middle;
+}
+
+.mensagens-slots.full {
+  color: #b03a5b;
+}
+
+.mensagens-full {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}

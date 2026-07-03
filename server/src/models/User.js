@@ -9,7 +9,15 @@ const userSchema = new mongoose.Schema(
     sign: { type: String, required: true, index: true },
     avatar: { type: String, default: "🌟" },
     city: String,
+    // Geocoded from `city` on profile save; null when the geocoder found
+    // nothing. Distance filtering only applies between located profiles.
+    location: { lat: Number, lng: Number },
+    // Match radius in km; null = no limit.
+    maxDistanceKm: { type: Number, default: null },
     bio: String,
+    // Profile photos as data URLs, revealed to a match only after both sides
+    // sent 50 messages each (see routes/users.js).
+    photos: { type: [String], default: [] },
     // Questionnaire answers as option indexes — core of the matching.
     quizAnswers: { type: [Number], default: [] },
   },
@@ -26,6 +34,10 @@ userSchema.set("toJSON", {
     delete ret.sub;
     delete ret.createdAt;
     delete ret.updatedAt;
+    // Never serialized by default: photos are gated per viewer and exposed
+    // explicitly by the users routes; coordinates stay private.
+    delete ret.photos;
+    delete ret.location;
     return ret;
   },
 });

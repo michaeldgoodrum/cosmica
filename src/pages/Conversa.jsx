@@ -15,6 +15,7 @@ export default function Conversa() {
   const [text, setText] = useState(location.state?.opener || "");
   const [isOpener, setIsOpener] = useState(Boolean(location.state?.opener));
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
   const endRef = useRef(null);
 
   useEffect(() => {
@@ -34,11 +35,14 @@ export default function Conversa() {
     const value = text.trim();
     if (!value || sending) return;
     setSending(true);
+    setError(null);
     try {
       const msg = await sendMessage(id, value, isOpener);
       setThread((t) => ({ ...t, messages: [...t.messages, { id: `local-${Date.now()}`, ...msg }] }));
       setText("");
       setIsOpener(false);
+    } catch (err) {
+      setError(err.message); // e.g. the conversation cap
     } finally {
       setSending(false);
     }
@@ -104,6 +108,7 @@ export default function Conversa() {
       </div>
 
       <form className="conversa-input" onSubmit={send}>
+        {error && <p className="conversa-error">⚠ {error}</p>}
         {isOpener && (
           <div className="conversa-opener-tag">
             🔮 enviando o horóscopo de hoje

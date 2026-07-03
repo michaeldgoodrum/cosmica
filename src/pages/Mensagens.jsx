@@ -6,21 +6,37 @@ import { formatTime } from "../utils/format.js";
 import "./Mensagens.css";
 
 export default function Mensagens() {
-  const [convos, setConvos] = useState(null);
+  const [data, setData] = useState(null);
 
   useEffect(() => {
     let alive = true;
-    fetchConversations().then((c) => alive && setConvos(c));
+    fetchConversations().then((d) => alive && setData(d));
     return () => {
       alive = false;
     };
   }, []);
 
+  const convos = data?.conversations;
+  const full = data && convos.length >= data.max;
+
   return (
     <div className="page page-narrow mensagens">
-      <h1 className="mensagens-title">💬 Mensagens</h1>
+      <h1 className="mensagens-title">
+        💬 Mensagens
+        {data && (
+          <span className={`mensagens-slots${full ? " full" : ""}`}>
+            {convos.length}/{data.max}
+          </span>
+        )}
+      </h1>
+      {full && (
+        <p className="mensagens-full">
+          Todas as {data.max} vagas de conversa estão ocupadas — as estrelas
+          pedem foco ✨
+        </p>
+      )}
 
-      {convos === null ? (
+      {data === null ? (
         <div className="empty-state">
           <div className="big loading-moon">☾</div>
           Abrindo suas conversas...

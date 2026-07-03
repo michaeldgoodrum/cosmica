@@ -23,6 +23,7 @@ export default function Cadastro() {
     name: profile?.name || (user?.name !== "Você" ? user?.name : "") || "",
     birthDate: profile?.birthDate || "",
     city: profile?.city || "",
+    maxDistanceKm: profile?.maxDistanceKm ?? null,
     bio: profile?.bio || "",
     avatar: profile?.avatar || AVATARES[0],
     quizAnswers: profile?.quizAnswers || Array(QUIZ_QUESTIONS.length).fill(null),
@@ -113,6 +114,25 @@ export default function Cadastro() {
               onChange={(e) => setField("city", e.target.value)}
               placeholder="São Paulo, SP"
             />
+          </label>
+
+          <label className="field">
+            <span>Distância máxima dos matches</span>
+            <select
+              value={form.maxDistanceKm ?? ""}
+              onChange={(e) =>
+                setField(
+                  "maxDistanceKm",
+                  e.target.value ? Number(e.target.value) : null
+                )
+              }
+            >
+              <option value="">Sem limite — o universo todo ✨</option>
+              <option value="50">Até 50 km</option>
+              <option value="100">Até 100 km</option>
+              <option value="300">Até 300 km</option>
+              <option value="1000">Até 1000 km</option>
+            </select>
           </label>
 
           <label className="field">

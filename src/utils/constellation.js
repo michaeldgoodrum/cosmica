@@ -11,10 +11,19 @@ export const starRadius = (score) => 5 + Math.max(0, score - 70) * 0.22;
 export const NEAR = 115;
 export const FAR = 215;
 
-export const starDistances = (scores) => {
+// Conversations bend the sky: each chat day pulls a star in by one step,
+// each silent day pushes it out (closeness −7..+7 from the server).
+export const CLOSENESS_STEP = 9;
+export const MIN_DIST = 90;
+export const MAX_DIST = 245;
+
+export const starDistances = (scores, closeness = []) => {
   const min = Math.min(...scores);
   const span = Math.max(...scores) - min;
-  return scores.map((s) =>
-    span === 0 ? (NEAR + FAR) / 2 : FAR - ((s - min) / span) * (FAR - NEAR)
-  );
+  return scores.map((s, i) => {
+    const base =
+      span === 0 ? (NEAR + FAR) / 2 : FAR - ((s - min) / span) * (FAR - NEAR);
+    const shifted = base - (closeness[i] ?? 0) * CLOSENESS_STEP;
+    return Math.min(MAX_DIST, Math.max(MIN_DIST, shifted));
+  });
 };

@@ -6,6 +6,8 @@ import { authenticate, loadUser, requireProfile } from "../auth.js";
 import { pickDailyMatches } from "../utils/compat.js";
 import { todayISO } from "../utils/horoscope.js";
 import { getOrCreateHoroscope } from "../utils/horoscopeSource.js";
+import { withinDistance } from "../utils/geo.js";
+import { closenessForPairs } from "../utils/closeness.js";
 
 const router = Router();
 
@@ -21,7 +23,8 @@ const getOrCreateReading = async (me) => {
       _id: { $ne: me._id },
       quizAnswers: { $exists: true, $ne: [] },
     });
-    const picked = pickDailyMatches(me, candidates, date);
+    const nearby = candidates.filter((c) => withinDistance(me, c));
+    const picked = pickDailyMatches(me, nearby, date);
     const horoscope = await getOrCreateHoroscope(me.sign, date);
 
     try {
@@ -54,15 +57,24 @@ const likesOf = async (reading) =>
 router.get("/", async (req, res, next) => {
   try {
     const reading = await getOrCreateReading(req.user);
+    const matches = reading.matches.filter((m) => m.user); // deleted accounts drop out
+    // Fresh every request (not cached with the reading): stars keep drifting
+    // as chat days accumulate or streaks go silent.
+    const closeness = await closenessForPairs(
+      req.user._id,
+      matches.map((m) => m.user._id)
+    );
     res.json({
       date: reading.date,
       sign: req.user.sign,
       horoscope: reading.horoscope,
       liked: reading.liked,
       likes: await likesOf(reading),
-      matches: reading.matches
-        .filter((m) => m.user) // user may have deleted their account
-        .map((m) => ({ user: m.user, score: m.score })),
+      matches: matches.map((m) => ({
+        user: m.user,
+        score: m.score,
+        closeness: closeness.get(m.user._id.toString()) ?? 0,
+      })),
     });
   } catch (err) {
     next(err);

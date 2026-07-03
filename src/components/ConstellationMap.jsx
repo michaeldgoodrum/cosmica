@@ -41,7 +41,10 @@ export default function ConstellationMap({ matches, selected, onSelect }) {
     () =>
       {
         const shown = matches.slice(0, SLOTS.length);
-        const dists = starDistances(shown.map((m) => m.score));
+        const dists = starDistances(
+          shown.map((m) => m.score),
+          shown.map((m) => m.closeness ?? 0)
+        );
         return shown.map((m, i) => ({
           ...m,
           x: CENTER[0] + ANGLES[i][0] * dists[i],
@@ -105,7 +108,7 @@ export default function ConstellationMap({ matches, selected, onSelect }) {
       </svg>
 
       <div className="sky-hint">
-        ✨ brilho = compatibilidade · distância = afinidade do dia
+        ✨ brilho = compatibilidade · conversar puxa a estrela para perto
       </div>
     </div>
   );

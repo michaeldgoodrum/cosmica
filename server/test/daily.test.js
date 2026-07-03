@@ -5,11 +5,15 @@ import request from "supertest";
 // Demo-auth mode must be active regardless of the shell's environment.
 delete process.env.AUTH0_DOMAIN;
 delete process.env.AUTH0_AUDIENCE;
-// No network in tests — horoscopes come from the local generator.
+// No network in tests — horoscopes come from the local generator, cities
+// stay ungeocoded.
 process.env.HOROSCOPE_REMOTE = "off";
+process.env.GEOCODE_REMOTE = "off";
 
+const mongoose = (await import("mongoose")).default;
 const { createApp } = await import("../src/app.js");
 const { User } = await import("../src/models/User.js");
+const { Message } = await import("../src/models/Message.js");
 const { signFromDate } = await import("../src/utils/zodiac.js");
 const { seedUsers } = await import("../src/data/seedData.js");
 const db = await import("./helpers/db.js");
@@ -89,6 +93,27 @@ describe("daily reading API", () => {
     const res = await request(app).get("/api/daily").set("x-demo-sub", ME);
     assert.equal(res.body.liked, true);
     assert.equal(res.body.likes, 1);
+  });
+
+  it("stars drift closer with chat days (closeness)", async () => {
+    const first = await request(app).get("/api/daily").set("x-demo-sub", ME);
+    for (const m of first.body.matches) assert.equal(m.closeness, 0);
+
+    // Chatted with the first match today and yesterday → +2.
+    const target = first.body.matches[0].user;
+    const meId = (await User.findOne({ sub: ME }))._id;
+    const at = (daysAgo) => new Date(Date.now() - daysAgo * 86_400_000);
+    await Message.collection.insertMany([
+      { from: meId, to: new mongoose.Types.ObjectId(target.id), text: "oi", createdAt: at(0) },
+      { from: new mongoose.Types.ObjectId(target.id), to: meId, text: "oi!", createdAt: at(1) },
+    ]);
+
+    const res = await request(app).get("/api/daily").set("x-demo-sub", ME);
+    const drifted = res.body.matches.find((m) => m.user.id === target.id);
+    assert.equal(drifted.closeness, 2);
+    for (const m of res.body.matches) {
+      if (m.user.id !== target.id) assert.equal(m.closeness, 0);
+    }
   });
 
   it("counts likes across everyone with the same sign", async () => {
