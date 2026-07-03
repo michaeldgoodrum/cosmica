@@ -7,6 +7,7 @@ import { pickDailyMatches } from "../utils/compat.js";
 import { todayISO } from "../utils/horoscope.js";
 import { getOrCreateHoroscope } from "../utils/horoscopeSource.js";
 import { withinDistance } from "../utils/geo.js";
+import { genderCompatible } from "../utils/identity.js";
 import { closenessForPairs } from "../utils/closeness.js";
 
 const router = Router();
@@ -23,7 +24,9 @@ const getOrCreateReading = async (me) => {
       _id: { $ne: me._id },
       quizAnswers: { $exists: true, $ne: [] },
     });
-    const nearby = candidates.filter((c) => withinDistance(me, c));
+    const nearby = candidates.filter(
+      (c) => genderCompatible(me, c) && withinDistance(me, c)
+    );
     const picked = pickDailyMatches(me, nearby, date);
     const horoscope = await getOrCreateHoroscope(me.sign, date);
 

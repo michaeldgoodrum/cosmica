@@ -27,6 +27,11 @@ conversation.
   how many people liked today's ("N pessoas curtiram este horóscopo").
 - **Matching**: 45% astrological affinity (fire/earth/air/water elements) +
   55% quiz answer similarity.
+- **Gender & orientation (Tinder-style)**: gender (homem/mulher/não-binário)
+  plus a "Mostrar-me" preference (homens/mulheres/todos) filter the daily
+  matches mutually — both sides' preferences must accept each other. Sexual
+  orientation (up to 3 picks) is identity display behind an opt-out toggle,
+  never a match filter. Pre-feature profiles fail open.
 - **Max distance**: cities are geocoded on profile save (free Nominatim/OSM),
   and each user can cap how far matches may live. The tighter of the two caps
   applies, and profiles without coordinates are never filtered out.
@@ -139,7 +144,7 @@ src/                  # frontend (Vite + React)
 server/
   src/models/         # User, Reading (daily reading), Horoscope, Message
   src/routes/         # /api/users, /api/daily, /api/messages
-  src/utils/          # zodiac, compatibility, horoscope, geo, closeness
+  src/utils/          # zodiac, compatibility, horoscope, geo, closeness, identity
   src/seed.js         # demo profiles
   src/fetchHoroscopes.js  # warm today's 12 messages (daily cron)
   test/               # node --test + supertest (external APIs stubbed)

@@ -4,6 +4,12 @@ import { useAuth } from "../auth/context.js";
 import { useProfile } from "../context/profile.js";
 import { saveProfile } from "../api";
 import { QUIZ_QUESTIONS, AVATARES } from "../data/quiz.js";
+import {
+  GENEROS,
+  MOSTRAR_ME,
+  ORIENTACOES,
+  MAX_ORIENTACOES,
+} from "../data/identity.js";
 import { signFromDate, signById } from "../utils/zodiac.js";
 import "./Cadastro.css";
 
@@ -22,6 +28,10 @@ export default function Cadastro() {
   const [form, setForm] = useState(() => ({
     name: profile?.name || (user?.name !== "Você" ? user?.name : "") || "",
     birthDate: profile?.birthDate || "",
+    gender: profile?.gender || "",
+    showMe: profile?.showMe || "todos",
+    orientations: profile?.orientations || [],
+    showOrientation: profile?.showOrientation ?? true,
     city: profile?.city || "",
     maxDistanceKm: profile?.maxDistanceKm ?? null,
     bio: profile?.bio || "",
@@ -31,9 +41,21 @@ export default function Cadastro() {
 
   const totalSteps = QUIZ_QUESTIONS.length + 1;
   const sign = form.birthDate ? signById(signFromDate(form.birthDate)) : null;
-  const basicsOk = form.name.trim() && form.birthDate;
+  const basicsOk = form.name.trim() && form.birthDate && form.gender;
 
   const setField = (field, value) => setForm((f) => ({ ...f, [field]: value }));
+
+  const toggleOrientation = (id) =>
+    setForm((f) => {
+      const has = f.orientations.includes(id);
+      if (!has && f.orientations.length >= MAX_ORIENTACOES) return f;
+      return {
+        ...f,
+        orientations: has
+          ? f.orientations.filter((o) => o !== id)
+          : [...f.orientations, id],
+      };
+    });
 
   const answer = (idx) => {
     const quizAnswers = [...form.quizAnswers];
@@ -105,6 +127,66 @@ export default function Cadastro() {
               {sign.symbol} Você é de <b>{sign.nome}</b> — elemento {sign.element}
             </div>
           )}
+
+          <div className="field">
+            <span className="field-label">Gênero</span>
+            <div className="pill-options">
+              {GENEROS.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={`pill-option${form.gender === g.id ? " selected" : ""}`}
+                  onClick={() => setField("gender", g.id)}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="field">
+            <span className="field-label">Mostrar-me</span>
+            <div className="pill-options">
+              {MOSTRAR_ME.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`pill-option${form.showMe === s.id ? " selected" : ""}`}
+                  onClick={() => setField("showMe", s.id)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="field">
+            <span className="field-label">
+              Orientação sexual (até {MAX_ORIENTACOES})
+            </span>
+            <div className="pill-options">
+              {ORIENTACOES.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  className={`pill-option${
+                    form.orientations.includes(o.id) ? " selected" : ""
+                  }`}
+                  onClick={() => toggleOrientation(o.id)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={form.showOrientation}
+                onChange={(e) => setField("showOrientation", e.target.checked)}
+              />
+              Mostrar minha orientação no perfil
+            </label>
+          </div>
 
           <label className="field">
             <span>Cidade</span>

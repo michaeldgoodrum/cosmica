@@ -6,6 +6,12 @@ import { authenticate, loadUser, requireProfile } from "../auth.js";
 import { signFromDate } from "../utils/zodiac.js";
 import { compatibility } from "../utils/compat.js";
 import { geocodeCity, distanceKm, locationOf } from "../utils/geo.js";
+import {
+  GENDERS,
+  SHOW_ME,
+  ORIENTATIONS,
+  MAX_ORIENTATIONS,
+} from "../utils/identity.js";
 
 export const MAX_PHOTOS = 3;
 // Photos unlock between two people once BOTH sent this many messages.
@@ -21,6 +27,9 @@ router.use(authenticate, loadUser);
 const ownProfile = (user) => ({
   ...user.toJSON(),
   photos: user.photos,
+  orientations: user.orientations,
+  showOrientation: user.showOrientation,
+  showMe: user.showMe,
 });
 
 // GET /api/users/me — the logged-in user's profile (404 → go to onboarding)
@@ -34,8 +43,19 @@ router.get("/me", (req, res) => {
 // PUT /api/users/me — create or update the profile (onboarding + edits)
 router.put("/me", async (req, res, next) => {
   try {
-    const { name, birthDate, city, bio, avatar, quizAnswers, maxDistanceKm } =
-      req.body;
+    const {
+      name,
+      birthDate,
+      city,
+      bio,
+      avatar,
+      quizAnswers,
+      maxDistanceKm,
+      gender,
+      showMe,
+      orientations,
+      showOrientation,
+    } = req.body;
 
     if (!name?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate || "")) {
       return res
@@ -57,6 +77,22 @@ router.put("/me", async (req, res, next) => {
     ) {
       return res.status(400).json({ error: "Distância máxima inválida" });
     }
+    if (gender != null && gender !== "" && !GENDERS.includes(gender)) {
+      return res.status(400).json({ error: "Gênero inválido" });
+    }
+    if (showMe != null && !SHOW_ME.includes(showMe)) {
+      return res.status(400).json({ error: "Preferência de gênero inválida" });
+    }
+    if (
+      orientations != null &&
+      (!Array.isArray(orientations) ||
+        orientations.length > MAX_ORIENTATIONS ||
+        orientations.some((o) => !ORIENTATIONS.includes(o)))
+    ) {
+      return res
+        .status(400)
+        .json({ error: `Escolha até ${MAX_ORIENTATIONS} orientações válidas` });
+    }
 
     // Geocode only when the city actually changed — Nominatim is rate-limited
     // and the coordinates are stable.
@@ -75,6 +111,12 @@ router.put("/me", async (req, res, next) => {
         bio: bio || "",
         avatar: avatar || "🌟",
         maxDistanceKm: maxDistanceKm ?? null,
+        ...(gender ? { gender } : {}),
+        ...(showMe ? { showMe } : {}),
+        ...(orientations != null ? { orientations } : {}),
+        ...(showOrientation != null
+          ? { showOrientation: Boolean(showOrientation) }
+          : {}),
         ...(cityChanged ? { location: (await geocodeCity(newCity)) ?? null } : {}),
         ...(quizAnswers != null
           ? { quizAnswers: quizAnswers.map((a) => (a == null ? -1 : a)) }
@@ -158,6 +200,8 @@ router.get("/:id", requireProfile, async (req, res, next) => {
     res.json({
       user: target,
       score: compatibility(req.user, target),
+      // Orientation is display-only and respects the owner's toggle.
+      orientations: target.showOrientation ? target.orientations : [],
       distanceKm:
         myLoc && theirLoc ? Math.round(distanceKm(myLoc, theirLoc)) : null,
       photos: {

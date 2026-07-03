@@ -4,6 +4,7 @@ import { fetchMatchProfile } from "../api";
 import Avatar from "../components/Avatar.jsx";
 import { signById } from "../utils/zodiac.js";
 import { calcAge } from "../utils/format.js";
+import { generoLabel, orientacaoLabel } from "../data/identity.js";
 import "./Perfil.css";
 
 // Public profile of a match.
@@ -43,7 +44,7 @@ export default function Perfil() {
     );
   }
 
-  const { user, score, distanceKm, photos } = data;
+  const { user, score, distanceKm, photos, orientations = [] } = data;
   const sign = signById(user.sign);
 
   return (
@@ -57,6 +58,14 @@ export default function Perfil() {
         <div className="perfil-sign">
           {sign?.symbol} {sign?.nome} · elemento {sign?.element}
         </div>
+        {(user.gender || orientations.length > 0) && (
+          <div className="perfil-chips">
+            {user.gender && <span className="chip">{generoLabel(user.gender)}</span>}
+            {orientations.map((o) => (
+              <span key={o} className="chip">{orientacaoLabel(o)}</span>
+            ))}
+          </div>
+        )}
         {user.city && <div className="perfil-city">📍 {user.city}</div>}
         {distanceKm != null && (
           <div className="perfil-city">📏 a ~{distanceKm} km de você</div>

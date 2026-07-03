@@ -6,6 +6,11 @@ import Avatar from "../components/Avatar.jsx";
 import { addPhoto, removePhoto } from "../api";
 import { fileToDataUrl } from "../utils/image.js";
 import { QUIZ_QUESTIONS } from "../data/quiz.js";
+import {
+  generoLabel,
+  orientacaoLabel,
+  MOSTRAR_ME,
+} from "../data/identity.js";
 import { signById } from "../utils/zodiac.js";
 import { calcAge, formatDateLong } from "../utils/format.js";
 import "./Perfil.css";
@@ -60,6 +65,23 @@ export default function MeuPerfil() {
         </h1>
         <div className="perfil-sign">
           {sign?.symbol} {sign?.nome} · nascido(a) em {formatDateLong(profile.birthDate)}
+        </div>
+        {(profile.gender || profile.orientations?.length > 0) && (
+          <div className="perfil-chips">
+            {profile.gender && (
+              <span className="chip">{generoLabel(profile.gender)}</span>
+            )}
+            {(profile.orientations || []).map((o) => (
+              <span key={o} className="chip">
+                {orientacaoLabel(o)}
+                {!profile.showOrientation && " 🔒"}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="perfil-city">
+          👀 Mostrar-me:{" "}
+          {MOSTRAR_ME.find((s) => s.id === profile.showMe)?.label ?? "Todos"}
         </div>
         {profile.city && (
           <div className="perfil-city">

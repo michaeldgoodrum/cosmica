@@ -8,6 +8,11 @@ const userSchema = new mongoose.Schema(
     birthDate: { type: String, required: true }, // YYYY-MM-DD
     sign: { type: String, required: true, index: true },
     avatar: { type: String, default: "🌟" },
+    // Identity + who they want to see (validated in routes/users.js).
+    gender: String, // homem | mulher | nao_binario
+    showMe: { type: String, default: "todos" }, // homens | mulheres | todos
+    orientations: { type: [String], default: [] }, // up to 3, display-only
+    showOrientation: { type: Boolean, default: true },
     city: String,
     // Geocoded from `city` on profile save; null when the geocoder found
     // nothing. Distance filtering only applies between located profiles.
@@ -35,9 +40,13 @@ userSchema.set("toJSON", {
     delete ret.createdAt;
     delete ret.updatedAt;
     // Never serialized by default: photos are gated per viewer and exposed
-    // explicitly by the users routes; coordinates stay private.
+    // explicitly by the users routes; coordinates stay private; orientation
+    // display respects the owner's toggle; preferences are the owner's own.
     delete ret.photos;
     delete ret.location;
+    delete ret.orientations;
+    delete ret.showOrientation;
+    delete ret.showMe;
     return ret;
   },
 });
